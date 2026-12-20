@@ -1,22 +1,11 @@
-import requests 
 import pandas as pd
 from sqlalchemy import create_engine , URL
-from my_secrets import CENSUS_KEY, DB_PASSWORD
-
+from ingest.census_api import extract_census
+from my_secrets import DB_PASSWORD
 # Settings
-URL_API = "https://api.census.gov/data/2020/dec/pl"
-PARAMS = {"get": "NAME,P1_001N", "for": "place:*", "in":"state:12", "key":CENSUS_KEY}
 MY_AREA = ["Plantation","Davie", "Sunrise", "Fort Lauderdale", "Weston", "Coral Springs"]
 
 
-def extract():
-    try:
-         response = requests.get(URL_API, params=PARAMS)
-         response.raise_for_status()
-    except requests.exceptions.RequestException as e:
-        print("Request failed:", type(e).__name__) 
-        return None 
-    return response.json()
 
 def transform(data):
     df = pd.DataFrame(data[1:], columns=data[0])
@@ -42,7 +31,7 @@ def load(df):
     df.to_sql("fl_population", engine, if_exists="replace", index=False)
     count = pd.read_sql("SELECT COUNT(*) FROM fl_population", engine)
     assert count.iloc[0,0] ==len(df), "Row count mismatch after load!" 
-data = extract()
+data = extract_census()
 if data is None:
     exit() 
 df = transform(data)
