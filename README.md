@@ -12,7 +12,7 @@ revealing the open markets and real opportunities as a result.
 
 ## Status
 - [x] Census API > Postgres (working)
-- [ ] DBPR license download
+- [x] DBPR license download
 - [ ] Cleaning and data quality tests
 - [ ] Cloud: S3, Snowflake, dbt
 - [ ] Weekly schedule and Power BI report
