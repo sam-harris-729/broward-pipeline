@@ -2,17 +2,19 @@ import requests
 from pathlib import Path
 from datetime import date
 
-ELECTRICAL_URL = "https://www2.myfloridalicense.com/sto/file_download/extracts/lic08el.csv"
+FILES = {"electrical": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic08el.csv",
+    "construction": "https://www2.myfloridalicense.com/sto/file_download/extracts//CONSTRUCTIONLICENSE_1.csv"}
 
-def download_electrical():
+def download_all():
     folder = Path("data/raw") / str(date.today())
     folder.mkdir(parents=True, exist_ok=True)
 
-    response = requests.get(ELECTRICAL_URL)
-    response.raise_for_status()
+    for name, url in FILES.items():
+        response = requests.get(url)
+        response.raise_for_status()
 
-    path = folder / "electrical.csv"
-    path.write_bytes(response.content)
-    print(f"Saved {len(response.content):,} bytes to {path}")
+        path = folder / f"{name}.csv"
+        path.write_bytes(response.content)
+        print(f"Saved {len(response.content):,} bytes to {path}")
 
-download_electrical()
+download_all()
