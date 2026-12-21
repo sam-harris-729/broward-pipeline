@@ -2,3 +2,4 @@ my_secrets.py
 .venv/
 __pycache__/
 *.csv
+explore.py

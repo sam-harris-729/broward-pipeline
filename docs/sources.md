@@ -41,7 +41,9 @@
 - Field: P1_001N (total population), Florida places (state 12)
 - Needs a free API key (kept in my_secrets.py)
 
-
+## Validation
+pandas matches Excel within 2–6% for AC, roofing and plumbing. Excel's general count 
+(1,630) included inactive licenses. Filtering CGC by primary status C gives 1,627. The pipeline uses secondary status A (Active) for every trade
 
 
 
