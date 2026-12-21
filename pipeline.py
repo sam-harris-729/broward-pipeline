@@ -36,7 +36,7 @@ data = extract_census()
 if data is None:
     exit() 
 pop = transform(data)
-load(pop, "fL_population")
+load(pop, "fl_population")
 
 lic = transform_licenses("data/raw/2026-12-20/construction.csv")
 load(lic, "licenses")
