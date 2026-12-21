@@ -45,5 +45,13 @@
 pandas matches Excel within 2–6% for AC, roofing and plumbing. Excel's general count 
 (1,630) included inactive licenses. Filtering CGC by primary status C gives 1,627. The pipeline uses secondary status A (Active) for every trade
 
-
+## Data notes
+- DBPR file has an extra empty 22nd column (likely a trailing comma)
+- Primary status: C = Current, P = Probation, S = Suspended
+- Secondary status: A = Active, I = inactive, (pipeline filter on A)
+- County codes: 16 = Broward. 23 = Dade, 52 = Marion
+- Trade codes: CGC/RG general, CCC/RC roofing, CAC/RA AC, CFC/RF plumbing
+- license_number is only unique within a trade. Unique key = occupation_code + license_number + licensee_name (one license can list two people, e.g. CCC 0057244)
+- Some county-16 licenses have cities outside Broward (Boca Raton, Jacksonville), likely mailing addresses
+- About 58% of Broward licenses are inactive (21,834 total > 9,062 active)
 

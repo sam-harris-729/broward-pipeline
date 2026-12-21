@@ -3,6 +3,7 @@ from sqlalchemy import create_engine , URL
 from ingest.census_api import extract_census
 from my_secrets import DB_PASSWORD
 from transform.clean import transform_licenses
+from tests.checks import check_licenses 
 # Settings
 MY_AREA = ["Plantation","Davie", "Sunrise", "Fort Lauderdale", "Weston", "Coral Springs"]
 
@@ -39,6 +40,7 @@ pop = transform(data)
 load(pop, "fl_population")
 
 lic = transform_licenses("data/raw/2026-12-20/construction.csv")
+check_licenses(lic)
 load(lic, "licenses")
 print(f"loaded {len(pop)} population rows and {len(lic)} license rows")
 
