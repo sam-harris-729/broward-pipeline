@@ -26,3 +26,20 @@ TRADES = {
     "CAC": "ac", "RA": "ac",
     "CFC": "plumbing", "RF": "plumbing",
 }
+
+COLS = [
+    "board_number", "occupation_code", "licensee_name", "dba_name",
+    "class_code", "address_1", "address_2", "address_3",
+    "city", "state", "zip", "county_code", "license_number",
+    "primary_status", "secondary_status", "original_licensure_date",
+    "effective_date", "expiration_date", "blank", "renewal_period",
+    "alternate_lic", "extra",
+]
+
+def transform_licenses(path):
+    df = pd.read_csv(path, header=None, names=COLS, dtype=str)
+    df = df[(df["county_code"] == "16") & (df["secondary_status"] == "A")].copy()
+    df["city"] = clean_city(df["city"]).replace(TYPOS)
+    df = df[df["occupation_code"].isin(TRADES.keys())].copy()
+    df["trade"] = df["occupation_code"].map(TRADES)
+    return df[["license_number", "licensee_name", "city", "trade", "occupation_code"]]

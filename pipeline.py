@@ -2,6 +2,7 @@ import pandas as pd
 from sqlalchemy import create_engine , URL
 from ingest.census_api import extract_census
 from my_secrets import DB_PASSWORD
+from transform.clean import transform_licenses
 # Settings
 MY_AREA = ["Plantation","Davie", "Sunrise", "Fort Lauderdale", "Weston", "Coral Springs"]
 
@@ -19,7 +20,7 @@ def transform(data):
     assert len(local) ==6, "Expected 6 cities"
     return local
 
-def load(df):
+def load(df, table):
     db_url = URL.create(
     "postgresql+psycopg2",
     username="postgres",
@@ -28,13 +29,16 @@ def load(df):
     port=5432,
     database="Gym",)
     engine = create_engine(db_url)
-    df.to_sql("fl_population", engine, if_exists="replace", index=False)
-    count = pd.read_sql("SELECT COUNT(*) FROM fl_population", engine)
-    assert count.iloc[0,0] ==len(df), "Row count mismatch after load!" 
+    df.to_sql(table, engine, if_exists="replace", index=False)
+    count = pd.read_sql(f"SELECT COUNT(*) FROM  {table}", engine)
+    assert count.iloc[0, 0] == len(df), f"Row count mismatch in {table}!"
 data = extract_census()
 if data is None:
     exit() 
-df = transform(data)
-load(df)
-print(f"loaded {len(df)} rows into fl_population")
+pop = transform(data)
+load(pop, "fL_population")
+
+lic = transform_licenses("data/raw/2026-12-20/construction.csv")
+load(lic, "licenses")
+print(f"loaded {len(pop)} population rows and {len(lic)} license rows")
 
