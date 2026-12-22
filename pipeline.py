@@ -6,6 +6,7 @@ from transform.clean import transform_licenses
 from tests.checks import check_licenses 
 from sqlalchemy import text, inspect 
 from pathlib import Path
+from ingest.download import download_all
 import logging
 logging.basicConfig(level=logging.INFO, 
     format="%(asctime)s %(levelname)s %(message)s",
@@ -51,7 +52,9 @@ def load_snapshots(df, table, load_date):
     log.info(f"Snapshot {load_date}: {len(df)} rows in {table}")
 
 def main():
-    log.info("Pipeline started")   
+    log.info("Pipeline started")
+    download_all() 
+    log.info("Downloads complete")  
     data = extract_census()
     if data is None:
         log.error("Census extract failed, stopping")

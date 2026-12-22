@@ -16,5 +16,5 @@ def download_all():
         path = folder / f"{name}.csv"
         path.write_bytes(response.content)
         print(f"Saved {len(response.content):,} bytes to {path}")
-
-download_all()
+if __name__ == "__main__":
+    download_all()
