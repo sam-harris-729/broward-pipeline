@@ -4,6 +4,7 @@ from ingest.census_api import extract_census
 from my_secrets import DB_PASSWORD
 from transform.clean import transform_licenses
 from tests.checks import check_licenses 
+from sqlalchemy import text, inspect 
 
 import logging
 logging.basicConfig(level=logging.INFO, 
@@ -30,17 +31,24 @@ def transform(data):
     return local
 
 def load(df, table):
-    db_url = URL.create(
-    "postgresql+psycopg2",
-    username="postgres",
-    password=DB_PASSWORD,
-    host="localhost",
-    port=5432,
-    database="Gym",)
-    engine = create_engine(db_url)
+    engine = get_engine()
     df.to_sql(table, engine, if_exists="replace", index=False)
     count = pd.read_sql(f"SELECT COUNT(*) FROM  {table}", engine)
     assert count.iloc[0, 0] == len(df), f"Row count mismatch in {table}!"
+
+def get_engine():
+    db_url = URL.create("postgresql+psycopg2", 
+    username="postgres", password=DB_PASSWORD,
+    host="localhost", port=5432, database="Gym")
+    return create_engine(db_url)
+
+def load_snapshots(df, table, load_date):
+    engine = get_engine()
+    with engine.begin() as conn:
+        if inspect(conn).has_table(table):
+            conn.execute(text(f"DELETE FROM {table} WHERE load_date = :d"), {"d": load_date})
+        df.to_sql(table, conn, if_exists="append", index=False)
+    log.info(f"Snapshot {load_date}: {len(df)} rows in {table}")
 
 def main():
     log.info("Pipeline started")   
@@ -53,10 +61,12 @@ def main():
     log.info(f"Census: {len(pop)} rows transformed")
     load(pop, "fl_population")
 
-    lic = transform_licenses("data/raw/2026-12-20/construction.csv")
+    RAW_DATE = "2026-12-20"
+    lic = transform_licenses(f"data/raw/{RAW_DATE}/construction.csv")
+    lic["load_date"] = RAW_DATE
     log.info(f"Licenses: {len(lic)} rows after cleaning")
     check_licenses(lic)
-    load(lic, "licenses")
+    load_snapshots(lic, "license_snapshots", RAW_DATE)
 
     log.info(f"loaded {len(pop)} population rows and {len(lic)} license rows")
 
