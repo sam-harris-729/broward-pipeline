@@ -10,7 +10,7 @@ WHERE n.load_date = '2026-12-22'
   AND o.license_number IS NULL;
 
 
--- Lapsed licenses: in the older snapshots
+-- Lapsed licenses: in the older snapshots, not in the newer one
 SELECT o.trade, o.city, o.licensee_name, o.license_number
 FROM license_snapshots o
 LEFT JOIN license_snapshots n

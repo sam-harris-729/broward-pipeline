@@ -5,7 +5,7 @@ from my_secrets import DB_PASSWORD
 from transform.clean import transform_licenses
 from tests.checks import check_licenses 
 from sqlalchemy import text, inspect 
-
+from pathlib import Path
 import logging
 logging.basicConfig(level=logging.INFO, 
     format="%(asctime)s %(levelname)s %(message)s",
@@ -61,7 +61,8 @@ def main():
     log.info(f"Census: {len(pop)} rows transformed")
     load(pop, "fl_population")
 
-    RAW_DATE = "2026-12-22"
+    RAW_DATE = max(p.name for p in Path("data/raw").iterdir() if p.is_dir())
+    log.info(f"Using newest raw folder: {RAW_DATE}")
     lic = transform_licenses(f"data/raw/{RAW_DATE}/construction.csv")
     lic["load_date"] = RAW_DATE
     log.info(f"Licenses: {len(lic)} rows after cleaning")
