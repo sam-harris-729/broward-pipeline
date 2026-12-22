@@ -23,6 +23,7 @@ revealing the open markets and real opportunities as a result.
 - [x] Logging, with failures recorded in the log
 - [x] Daily snapshots with new/lapsed license queries
 - [x] Local scheduling with cron (tested)
+- [x] Raw files backed up to AWS S3 (boto3, least-privilege IAM user)
 - [ ] Cloud: S3, Snowflake, dbt
 - [ ] Weekly schedule and Power BI report
 

@@ -7,6 +7,7 @@ from tests.checks import check_licenses
 from sqlalchemy import text, inspect 
 from pathlib import Path
 from ingest.download import download_all
+from ingest.upload_s3 import upload_raw 
 import logging
 logging.basicConfig(level=logging.INFO, 
     format="%(asctime)s %(levelname)s %(message)s",
@@ -66,6 +67,8 @@ def main():
 
     RAW_DATE = max(p.name for p in Path("data/raw").iterdir() if p.is_dir())
     log.info(f"Using newest raw folder: {RAW_DATE}")
+    upload_raw(RAW_DATE)
+    log.info("Raw files backed up to S3")
     lic = transform_licenses(f"data/raw/{RAW_DATE}/construction.csv")
     lic["load_date"] = RAW_DATE
     log.info(f"Licenses: {len(lic)} rows after cleaning")
