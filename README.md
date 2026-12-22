@@ -10,11 +10,18 @@ revealing the open markets and real opportunities as a result.
 - DBPR contractor license files (main)
 - U.S. Census API: population by city
 
+## Findings
+- About 58% of Broward contractor licenses are inactive (21,834 total, 9,062 active)
+- Validated against an earlier Excel analysis: within 2-6% for AC, roofing, and plumbing; the Excel "general" count had included inactive licenses
+- Snapshots track change over time: Dec 20 > Dec 22, 0 new and 2 lapsed licenses
+
 ## Status
 - [x] Census API > Postgres (working)
 - [x] DBPR license download
 - [x] Cleaning and data quality tests
 - [x] City cleaning and trade mapping
+- [x] Logging, with failures recorded in the log
+- [x] Daily snapshots with new/lapsed license queries
 - [ ] Cloud: S3, Snowflake, dbt
 - [ ] Weekly schedule and Power BI report
 
