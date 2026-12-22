@@ -3,3 +3,4 @@ my_secrets.py
 __pycache__/
 *.csv
 explore.py
+*.log

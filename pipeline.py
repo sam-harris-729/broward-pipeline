@@ -4,6 +4,14 @@ from ingest.census_api import extract_census
 from my_secrets import DB_PASSWORD
 from transform.clean import transform_licenses
 from tests.checks import check_licenses 
+
+import logging
+logging.basicConfig(level=logging.INFO, 
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[logging.FileHandler("pipeline.log"), 
+    logging.StreamHandler(),],)
+log = logging.getLogger(__name__)
+
 # Settings
 MY_AREA = ["Plantation","Davie", "Sunrise", "Fort Lauderdale", "Weston", "Coral Springs"]
 
@@ -33,14 +41,21 @@ def load(df, table):
     df.to_sql(table, engine, if_exists="replace", index=False)
     count = pd.read_sql(f"SELECT COUNT(*) FROM  {table}", engine)
     assert count.iloc[0, 0] == len(df), f"Row count mismatch in {table}!"
+
+log.info("Pipeline started")   
 data = extract_census()
 if data is None:
+    log.error("Census extract failed, stopping")
     exit() 
 pop = transform(data)
+log.info(f"Census: {len(pop)} rows transformed")
 load(pop, "fl_population")
 
 lic = transform_licenses("data/raw/2026-12-20/construction.csv")
+log.info(f"Licenses: {len(lic)} rows after cleaning")
 check_licenses(lic)
 load(lic, "licenses")
-print(f"loaded {len(pop)} population rows and {len(lic)} license rows")
+
+log.info(f"loaded {len(pop)} population rows and {len(lic)} license rows")
+
 

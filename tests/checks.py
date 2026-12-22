@@ -1,3 +1,6 @@
+import logging
+log = logging.getLogger(__name__)
+
 def check_licenses(df):
     errors = []
 
@@ -21,5 +24,5 @@ def check_licenses(df):
 
     if errors:
         raise ValueError("Data quality failed: " + "; ".join(errors))
-    print(f"All checks passed ({len(df)} rows)")
+    log.info(f"All checks passed ({len(df)} rows)")
 
