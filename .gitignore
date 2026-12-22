@@ -4,3 +4,4 @@ __pycache__/
 *.csv
 explore.py
 *.log
+cron.log 

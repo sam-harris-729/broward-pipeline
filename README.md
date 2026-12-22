@@ -22,6 +22,7 @@ revealing the open markets and real opportunities as a result.
 - [x] City cleaning and trade mapping
 - [x] Logging, with failures recorded in the log
 - [x] Daily snapshots with new/lapsed license queries
+- [x] Local scheduling with cron (tested)
 - [ ] Cloud: S3, Snowflake, dbt
 - [ ] Weekly schedule and Power BI report
 
