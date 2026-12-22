@@ -42,20 +42,29 @@ def load(df, table):
     count = pd.read_sql(f"SELECT COUNT(*) FROM  {table}", engine)
     assert count.iloc[0, 0] == len(df), f"Row count mismatch in {table}!"
 
-log.info("Pipeline started")   
-data = extract_census()
-if data is None:
-    log.error("Census extract failed, stopping")
-    exit() 
-pop = transform(data)
-log.info(f"Census: {len(pop)} rows transformed")
-load(pop, "fl_population")
+def main():
+    log.info("Pipeline started")   
+    data = extract_census()
+    if data is None:
+        log.error("Census extract failed, stopping")
+        raise SystemExit(1)
+    
+    pop = transform(data)
+    log.info(f"Census: {len(pop)} rows transformed")
+    load(pop, "fl_population")
 
-lic = transform_licenses("data/raw/2026-12-20/construction.csv")
-log.info(f"Licenses: {len(lic)} rows after cleaning")
-check_licenses(lic)
-load(lic, "licenses")
+    lic = transform_licenses("data/raw/2026-12-20/construction.csv")
+    log.info(f"Licenses: {len(lic)} rows after cleaning")
+    check_licenses(lic)
+    load(lic, "licenses")
 
-log.info(f"loaded {len(pop)} population rows and {len(lic)} license rows")
+    log.info(f"loaded {len(pop)} population rows and {len(lic)} license rows")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        log.exception("Pipeline failed")
+        raise SystemExit(1)
 
 
