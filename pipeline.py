@@ -61,7 +61,7 @@ def main():
     log.info(f"Census: {len(pop)} rows transformed")
     load(pop, "fl_population")
 
-    RAW_DATE = "2026-12-20"
+    RAW_DATE = "2026-12-22"
     lic = transform_licenses(f"data/raw/{RAW_DATE}/construction.csv")
     lic["load_date"] = RAW_DATE
     log.info(f"Licenses: {len(lic)} rows after cleaning")
