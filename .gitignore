@@ -5,3 +5,4 @@ __pycache__/
 explore.py
 *.log
 cron.log 
+.venv-dbt/
