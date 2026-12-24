@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: licenses_clean
+    columns:
+      - name: license_number
+        tests:
+          - not_null
+      - name: city
+        tests:
+          - not_null
+      - name: trade
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['general', 'roofing', 'ac', 'plumbing']
