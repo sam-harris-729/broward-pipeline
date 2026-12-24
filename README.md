@@ -26,6 +26,7 @@ revealing the open markets and real opportunities as a result.
 - [x] Raw files backed up to AWS S3 (boto3, least-privilege IAM user)
 - [x] dbt staging + Silver models in Snowflake (validated against pandas: 6,169 rows)
 - [x] dbt tests (6 passing) + Gold model: licenses by trade and city 
+- [x] Second source: Broward Small Business Directory, matched to licenses by cleaned name (143 of 343) 
 - [ ] Weekly schedule and Power BI report
 
 ## How to run

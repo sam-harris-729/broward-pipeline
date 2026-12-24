@@ -20,4 +20,4 @@ models:
       - name: business_id
         tests:
           - not_null
-           - unique
+          - unique 
