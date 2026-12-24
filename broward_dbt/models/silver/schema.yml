@@ -15,3 +15,9 @@ models:
           - accepted_values:
               arguments:
                 values: ['general', 'roofing', 'ac', 'plumbing']
+  - name: small_business_clean
+    columns:
+      - name: business_id
+        tests:
+          - not_null
+           - unique
