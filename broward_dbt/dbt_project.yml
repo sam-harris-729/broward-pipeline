@@ -33,4 +33,7 @@ models:
   broward_dbt:
       staging:
           +materialized: view 
+      gold:
+          +materialized: table 
+          
    
