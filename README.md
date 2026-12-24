@@ -25,7 +25,7 @@ revealing the open markets and real opportunities as a result.
 - [x] Local scheduling with cron (tested)
 - [x] Raw files backed up to AWS S3 (boto3, least-privilege IAM user)
 - [x] dbt staging + Silver models in Snowflake (validated against pandas: 6,169 rows)
-- [ ] dbt tests + Gold model
+- [x] dbt tests (6 passing) + Gold model: licenses by trade and city 
 - [ ] Weekly schedule and Power BI report
 
 ## How to run
