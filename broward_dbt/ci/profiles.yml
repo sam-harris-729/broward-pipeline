@@ -1,0 +1,13 @@
+broward_dbt:
+  target: ci
+  outputs:
+    ci:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key: "{{ env_var('SNOWFLAKE_PRIVATE_KEY') }}"
+      role: DBT_ROLE
+      warehouse: PIPELINE_WH
+      database: BROWARD
+      schema: SILVER
+      threads: 1

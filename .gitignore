@@ -7,3 +7,5 @@ explore.py
 cron.log 
 .venv-dbt/
 .DS_Store
+.user.yml
+broward_dbt/logs/

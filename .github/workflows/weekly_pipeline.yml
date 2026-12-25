@@ -1,0 +1,49 @@
+name: Weekly pipeline
+
+on:
+  schedule:
+    - cron: "0 11 * * 1"   # Mondays 11:00 UTC (6am ET in winter)
+  workflow_dispatch:        # adds a manual "Run workflow" button
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install dbt-snowflake==1.12.6
+
+      - name: Extract and back up to S3
+        run: python pipeline.py
+
+      - name: Load RAW into Snowflake
+        working-directory: broward_dbt
+        run: |
+          RAW_DATE=$(ls ../data/raw | grep '^[0-9]' | sort | tail -n 1)
+          echo "Loading $RAW_DATE"
+          dbt run-operation load_raw --profiles-dir ci --args "{raw_date: '$RAW_DATE'}"
+
+      - name: Build models
+        working-directory: broward_dbt
+        run: dbt run --profiles-dir ci
+
+      - name: Test models
+        working-directory: broward_dbt
+        run: dbt test --profiles-dir ci
