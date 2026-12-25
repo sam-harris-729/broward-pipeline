@@ -8,7 +8,7 @@ try:
     os.environ.setdefault("AWS_ACCESS_KEY_ID", my_secrets.AWS_ACCESS_KEY_ID)
     os.environ.setdefault("AWS_SECRET_ACCESS_KEY", my_secrets.AWS_SECRET_ACCESS_KEY)
 except ImportError:
-    print("my_secrets.py not found, using envirinement variables")
+    print("my_secrets.py not found, using environment variables",flush=True)
 
 log = logging.getLogger(__name__)
 BUCKET = "sam-harris-broward-pipeline372"

@@ -1,5 +1,7 @@
 # Florida Contractor License Pipeline
 
+![Weekly pipeline](https://github.com/sam-harris-729/broward-pipeline/actions/workflows/weekly_pipeline.yml/badge.svg)
+
 ## The problem
 Contractors, and the businesses that market to them make the most money where
 demand is high and competition is low. 
@@ -28,7 +30,7 @@ revealing the open markets and real opportunities as a result.
 - [x] dbt tests (6 passing) + Gold model: licenses by trade and city 
 - [x] Second source: Broward Small Business Directory, matched to licenses by cleaned name (143 of 343) 
 - [x] Power BI dashboard on Snowflake (see dashboard below)
-- [ ] Weekly schedule (GitHub Actions)
+- [x] Weekly schedule (GitHub Actions)
 
 ## How to run
 1. `pip install -r requirements.txt`

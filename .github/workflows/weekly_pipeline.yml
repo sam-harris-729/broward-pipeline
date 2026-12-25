@@ -28,8 +28,8 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-          pip install dbt-snowflake==1.12.6
-
+          pip install dbt-core==1.12.8 dbt-snowflake==1.12.6
+          
       - name: Extract and back up to S3
         run: python pipeline.py
 
