@@ -1,7 +1,14 @@
 import pandas as pd
 from sqlalchemy import create_engine , URL
 from ingest.census_api import extract_census
-from my_secrets import DB_PASSWORD
+import os
+
+try:
+    from my_secrets import DB_PASSWORD
+except ImportError:
+    DB_PASSWORD = None  # not needed in the cloud run
+
+ON_GITHUB = os.getenv("GITHUB_ACTIONS") == "true"
 from transform.clean import transform_licenses
 from tests.checks import check_licenses 
 from sqlalchemy import text, inspect 
@@ -54,28 +61,33 @@ def load_snapshots(df, table, load_date):
 
 def main():
     log.info("Pipeline started")
-    download_all() 
-    log.info("Downloads complete")  
-    data = extract_census()
-    if data is None:
-        log.error("Census extract failed, stopping")
-        raise SystemExit(1)
-    
-    pop = transform(data)
-    log.info(f"Census: {len(pop)} rows transformed")
-    load(pop, "fl_population")
+    download_all()
+    log.info("Downloads complete")
 
-    RAW_DATE = max(p.name for p in Path("data/raw").iterdir() if p.is_dir())
+    if not ON_GITHUB:  # Census -> Postgres is the local-only path
+        data = extract_census()
+        if data is None:
+            log.error("Census extract failed, stopping")
+            raise SystemExit(1)
+        pop = transform(data)
+        log.info(f"Census: {len(pop)} rows transformed")
+        load(pop, "fl_population")
+
+    RAW_DATE = max(p.name for p in Path("data/raw").iterdir()
+                if p.is_dir() and p.name[0].isdigit())
     log.info(f"Using newest raw folder: {RAW_DATE}")
     upload_raw(RAW_DATE)
     log.info("Raw files backed up to S3")
+
     lic = transform_licenses(f"data/raw/{RAW_DATE}/construction.csv")
     lic["load_date"] = RAW_DATE
     log.info(f"Licenses: {len(lic)} rows after cleaning")
-    check_licenses(lic)
-    load_snapshots(lic, "license_snapshots", RAW_DATE)
+    check_licenses(lic)  # quality gate runs everywhere
 
-    log.info(f"loaded {len(pop)} population rows and {len(lic)} license rows")
+    if not ON_GITHUB:
+        load_snapshots(lic, "license_snapshots", RAW_DATE)
+
+    log.info(f"Pipeline finished: {len(lic)} license rows")
 
 if __name__ == "__main__":
     try:

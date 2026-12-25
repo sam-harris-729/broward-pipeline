@@ -1,5 +1,8 @@
 import requests 
-from my_secrets import CENSUS_KEY 
+try:
+    from my_secrets import CENSUS_KEY
+except ImportError:
+    CENSUS_KEY = None  # Census only runs locally
 URL_API = "https://api.census.gov/data/2020/dec/pl"
 PARAMS = {"get": "NAME,P1_001N", "for": "place:*", "in":"state:12", "key":CENSUS_KEY}
 
