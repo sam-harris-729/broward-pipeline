@@ -27,10 +27,34 @@ revealing the open markets and real opportunities as a result.
 - [x] dbt staging + Silver models in Snowflake (validated against pandas: 6,169 rows)
 - [x] dbt tests (6 passing) + Gold model: licenses by trade and city 
 - [x] Second source: Broward Small Business Directory, matched to licenses by cleaned name (143 of 343) 
-- [ ] Weekly schedule and Power BI report
+- [x] Power BI dashboard on Snowflake (see dashboard below)
+- [ ] Weekly schedule (GitHub Actions)
 
 ## How to run
 1. `pip install -r requirements.txt`
 2. Create `my_secrets.py` with `CENSUS_KEY` and `DB_PASSWORD`
 3. `python pipeline.py`
 
+## Dashboard (Power BI)
+
+Power BI Desktop imports the dbt models from Snowflake (BROWARD.SILVER)
+through a read-only reporting user (REPORTER_ROLE, least privilege).
+
+![Overview](docs/images/powerbi_overview.png)
+![License match](docs/images/powerbi_license_match.png)
+
+**Model:** star schema with two fact tables (fact_licenses, fact_small_business)
+sharing a dim_city dimension. Measures live in a dedicated _Measures table.
+
+**Key findings**
+- 6,169 active construction licenses; the top 10 cities hold about 72%.
+- 143 of 343 county-certified construction businesses (41.7%) matched a state license.
+- Electrical & mechanical businesses match at 26%, because the state source
+  has no electrical licenses (a coverage gap, not unlicensed work).
+- Match rate ranges from about 65% (Coral Springs) to 21% (Hollywood).
+
+**Caveats**
+- "No license found" is not "unlicensed": electrical licenses are missing,
+  and name matching can miss (LLC vs Inc, DBA names).
+- dim_city has 81 values for about 31 cities (typos, abbreviations).
+  A city-mapping seed in dbt is planned.
