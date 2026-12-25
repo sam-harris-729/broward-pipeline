@@ -6,3 +6,4 @@ explore.py
 *.log
 cron.log 
 .venv-dbt/
+.DS_Store
