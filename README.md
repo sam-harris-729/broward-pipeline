@@ -14,13 +14,13 @@ state license.
 
 ```mermaid
 flowchart LR
-    A[State license files<br/>DBPR] --> C[Python]
-    B[County small<br/>business list] --> C
-    C --> D[S3<br/>raw files by date]
-    D --> E[Snowflake<br/>RAW]
-    E --> F[dbt<br/>Silver + Gold]
-    F --> G[Power BI<br/>dashboard]
-    H[GitHub Actions<br/>every Monday] -.runs.-> C
+    A["State license files (DBPR)"] --> C[Python]
+    B["County small business list"] --> C
+    C --> D["S3 (raw files by date)"]
+    D --> E["Snowflake RAW"]
+    E --> F["dbt (Silver + Gold)"]
+    F --> G["Power BI dashboard"]
+    H["GitHub Actions (every Monday)"] -. runs .-> C
 ```
 
 1. Python downloads the state license files every week.
