@@ -1,62 +1,90 @@
-# Florida Contractor License Pipeline
+# Broward Contractor License Pipeline
 
 ![Weekly pipeline](https://github.com/sam-harris-729/broward-pipeline/actions/workflows/weekly_pipeline.yml/badge.svg)
 
-## The problem
-Contractors, and the businesses that market to them make the most money where
-demand is high and competition is low. 
-This pipeline shows the trades in Florida cities that are oversaturated,
-revealing the open markets and real opportunities as a result.
+**The question:** which construction trades and cities in Broward are crowded,
+and where are the openings? A contractor or a business selling to contractors
+could use this to decide where to compete or focus sales.
 
-## Data Sources
-- DBPR contractor license files (main)
-- U.S. Census API: population by city
+This pipeline pulls Florida's state license data every week, narrows it to
+Broward County, and checks which county-certified small businesses hold a
+state license.
 
-## Findings
-- About 58% of Broward contractor licenses are inactive (21,834 total, 9,062 active)
-- Validated against an earlier Excel analysis: within 2-6% for AC, roofing, and plumbing; the Excel "general" count had included inactive licenses
-- Snapshots track change over time: Dec 20 > Dec 22, 0 new and 2 lapsed licenses
+## How it works
 
-## Status
-- [x] Census API > Postgres (working)
-- [x] DBPR license download
-- [x] Cleaning and data quality tests
-- [x] City cleaning and trade mapping
-- [x] Logging, with failures recorded in the log
-- [x] Daily snapshots with new/lapsed license queries
-- [x] Local scheduling with cron (tested)
-- [x] Raw files backed up to AWS S3 (boto3, least-privilege IAM user)
-- [x] dbt staging + Silver models in Snowflake (validated against pandas: 6,169 rows)
-- [x] dbt tests (6 passing) + Gold model: licenses by trade and city 
-- [x] Second source: Broward Small Business Directory, matched to licenses by cleaned name (143 of 343) 
-- [x] Power BI dashboard on Snowflake (see dashboard below)
-- [x] Weekly schedule (GitHub Actions)
+```mermaid
+flowchart LR
+    A[State license files<br/>DBPR] --> C[Python]
+    B[County small<br/>business list] --> C
+    C --> D[S3<br/>raw files by date]
+    D --> E[Snowflake<br/>RAW]
+    E --> F[dbt<br/>Silver + Gold]
+    F --> G[Power BI<br/>dashboard]
+    H[GitHub Actions<br/>every Monday] -.runs.-> C
+```
 
-## How to run
-1. `pip install -r requirements.txt`
-2. Create `my_secrets.py` with `CENSUS_KEY` and `DB_PASSWORD`
-3. `python pipeline.py`
+1. Python downloads the state license files every week.
+2. The raw files are saved to S3 in dated folders, so every week is kept.
+3. Snowflake loads the newest file.
+4. dbt cleans the data, fixes city names, matches businesses to licenses, and runs tests.
+5. Power BI reads the final tables.
 
-## Dashboard (Power BI)
+## Key findings
 
-Power BI Desktop imports the dbt models from Snowflake (BROWARD.SILVER)
-through a read-only reporting user (REPORTER_ROLE, least privilege).
+- **6,172 active construction licenses** in Broward (general, roofing, AC, plumbing).
+- About **58% of Broward licenses are inactive**, so filtering to active matters.
+- **Fort Lauderdale leads with 1,021 licenses.** After fixing city spellings,
+  **Pompano Beach (501) moved to #2**, passing Hollywood (494).
+- **143 of 343** certified construction businesses (41.7%) matched a state license.
+- **Building businesses match at 60%, electrical and mechanical at 26%.**
+  The state files don't include electrical licenses, so that gap is expected.
+- Match rate by city ranges from **65% (Coral Springs) to 21% (Hollywood)**.
+
+## Dashboard
 
 ![Overview](docs/images/powerbi_overview.png)
 ![License match](docs/images/powerbi_license_match.png)
 
-**Model:** star schema with two fact tables (fact_licenses, fact_small_business)
-sharing a dim_city dimension. Measures live in a dedicated _Measures table.
+## Tech stack
 
-**Key findings**
-- 6,169 active construction licenses; the top 10 cities hold about 72%.
-- 143 of 343 county-certified construction businesses (41.7%) matched a state license.
-- Electrical & mechanical businesses match at 26%, because the state source
-  has no electrical licenses (a coverage gap, not unlicensed work).
-- Match rate ranges from about 65% (Coral Springs) to 21% (Hollywood).
+Python (pandas, boto3) · AWS S3 · Snowflake · dbt · GitHub Actions · Power BI
 
-**Caveats**
-- "No license found" is not "unlicensed": electrical licenses are missing,
+## Tests and automation
+
+- **9 dbt tests** check for missing values, duplicates, valid trades,
+  row counts, and new city spellings.
+- **GitHub Actions** runs the full pipeline every Monday. If any step fails,
+  the run stops and the badge turns red.
+- **Cost limit:** a Snowflake resource monitor caps usage at 5 credits a month.
+- **Secrets** live in GitHub Secrets, never in the code.
+
+## How to run it locally
+
+```bash
+# Pipeline (Python 3.15)
+source .venv/bin/activate
+pip install -r requirements.txt
+python pipeline.py
+
+# dbt (Python 3.12, separate environment)
+source .venv-dbt/bin/activate
+cd broward_dbt
+dbt seed
+dbt run
+dbt test
+```
+
+You'll need your own AWS keys and Snowflake account. Locally, keys go in a
+`my_secrets.py` file (not committed). On GitHub, they come from repository secrets.
+
+## What isn't perfect yet
+
+- "No license found" doesn't mean unlicensed. Electrical licenses are missing,
   and name matching can miss (LLC vs Inc, DBA names).
-- dim_city has 81 values for about 31 cities (typos, abbreviations).
-  A city-mapping seed in dbt is planned.
+- The pipeline reloads everything each week. That works at this size,
+  not at 100× bigger.
+
+## More detail
+
+- [Design decisions](docs/design.md): why I built it this way
+- [Data sources](docs/sources.md): where the data comes from and what the codes mean
