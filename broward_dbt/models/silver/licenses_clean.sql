@@ -42,7 +42,8 @@ typos as (
 select
     license_number,
     licensee_name,
-    city,
+     coalesce(m.standard_city, city) as city,
+    m.in_broward,
     case
         when occupation_code in ('CGC', 'RG') then 'general'
         when occupation_code in ('CCC', 'RC') then 'roofing'
@@ -51,4 +52,6 @@ select
     end as trade,
     occupation_code
 from typos
+left join {{ ref('city_map') }} m
+    on typos.city = m.raw_city
 where occupation_code in ('CGC','RG','CCC','RC','CAC','RA','CFC','RF')

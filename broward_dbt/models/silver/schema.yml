@@ -3,6 +3,9 @@ version: 2
 models:
   - name: licenses_clean
     columns:
+      - name: in_broward
+        tests:
+          - not_null 
       - name: license_number
         tests:
           - not_null

@@ -9,3 +9,4 @@ cron.log
 .DS_Store
 .user.yml
 broward_dbt/logs/
+!broward_dbt/seeds/*.csv
