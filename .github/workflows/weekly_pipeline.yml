@@ -33,6 +33,11 @@ jobs:
       - name: Extract and back up to S3
         run: python pipeline.py
 
+      - name: Check freshness (did last week's load happen?)
+        continue-on-error: true
+        working-directory: broward_dbt
+        run: dbt source freshness --profiles-dir ci 
+
       - name: Load RAW into Snowflake
         working-directory: broward_dbt
         run: |
