@@ -88,3 +88,9 @@ You'll need your own AWS keys and Snowflake account. Locally, keys go in a
 
 - [Design decisions](docs/design.md): why I built it this way
 - [Data sources](docs/sources.md): where the data comes from and what the codes mean
+
+## Data lineage (dbt docs)
+
+How data flows from RAW to GOLD. Generated with `dbt docs generate`.
+
+![dbt lineage graph](docs/images/lineage.png) 
