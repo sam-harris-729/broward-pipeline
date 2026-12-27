@@ -57,6 +57,7 @@ Python (pandas, boto3) · AWS S3 · Snowflake · dbt · GitHub Actions · Power 
   the run stops, the badge turns red, and I get an email. The dashboard keeps last week's data until it's fixed.
 - **Cost limit:** a Snowflake resource monitor caps usage at 5 credits a month.
 - **Secrets** live in GitHub Secrets, never in the code.
+
 **Freshness check:** Before each load, dbt checks when the raw table was last updated. If a weekly load was missed (more than 8 days), it warns me. It runs before the load because right after the load it would always pass.
 
 **Pull request checks:** Every change goes through a pull request. GitHub runs `dbt build` into a separate `CI_PR` schema, so a bug never touches the real tables the dashboard uses. The main branch is locked until the check passes. I tested this by breaking a model on purpose: dbt showed 1 error, skipped the 8 steps that depended on it, and the merge button was blocked.
