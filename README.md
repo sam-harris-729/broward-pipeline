@@ -51,12 +51,21 @@ Python (pandas, boto3) · AWS S3 · Snowflake · dbt · GitHub Actions · Power 
 
 ## Tests and automation
 
-- **9 dbt tests** check for missing values, duplicates, valid trades,
+- **12 dbt tests** check for missing values, duplicates, valid trades,
   row counts, and new city spellings.
 - **GitHub Actions** runs the full pipeline every Monday. If any step fails,
   the run stops and the badge turns red.
 - **Cost limit:** a Snowflake resource monitor caps usage at 5 credits a month.
 - **Secrets** live in GitHub Secrets, never in the code.
+- **Tests:** 12 dbt tests run every time the pipeline runs. They check for missing values, duplicate licenses, valid trades and cities, and a row count that makes sense.
+
+**Weekly schedule:** GitHub Actions runs the whole pipeline every Monday. If any step fails, the run stops, the badge turns red, and I get an email. The dashboard keeps last week's data until it's fixed.
+
+**Freshness check:** Before each load, dbt checks when the raw table was last updated. If a weekly load was missed (more than 8 days), it warns me. It runs before the load because right after the load it would always pass.
+
+**Pull request checks:** Every change goes through a pull request. GitHub runs `dbt build` into a separate `CI_PR` schema, so a bug never touches the real tables the dashboard uses. The main branch is locked until the check passes. I tested this by breaking a model on purpose: dbt showed 1 error, skipped the 8 steps that depended on it, and the merge button was blocked.
+
+**Weekly history:** `license_history` is an incremental model that saves a snapshot of every active license each run. Running it twice in one day adds 0 rows, so there are no duplicates. `license_changes` compares the latest two weeks to show new and lapsed licenses by trade and city.
 
 ## How to run it locally
 
@@ -81,8 +90,9 @@ You'll need your own AWS keys and Snowflake account. Locally, keys go in a
 
 - "No license found" doesn't mean unlicensed. Electrical licenses are missing,
   and name matching can miss (LLC vs Inc, DBA names).
-- The pipeline reloads everything each week. That works at this size,
-  not at 100× bigger.
+- The weekly load empties the raw table before copying the new file. If the copy fails,
+  the table stays empty until the next good run. A safer way is to load into a temporary
+  table first, then swap it in.
 
 ## More detail
 
@@ -94,3 +104,4 @@ You'll need your own AWS keys and Snowflake account. Locally, keys go in a
 How data flows from RAW to GOLD. Generated with `dbt docs generate`.
 
 ![dbt lineage graph](docs/images/lineage.png) 
+
