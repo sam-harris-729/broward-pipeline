@@ -54,13 +54,9 @@ Python (pandas, boto3) · AWS S3 · Snowflake · dbt · GitHub Actions · Power 
 - **12 dbt tests** check for missing values, duplicates, valid trades,
   row counts, and new city spellings.
 - **GitHub Actions** runs the full pipeline every Monday. If any step fails,
-  the run stops and the badge turns red.
+  the run stops, the badge turns red, and I get an email. The dashboard keeps last week's data until it's fixed.
 - **Cost limit:** a Snowflake resource monitor caps usage at 5 credits a month.
 - **Secrets** live in GitHub Secrets, never in the code.
-- **Tests:** 12 dbt tests run every time the pipeline runs. They check for missing values, duplicate licenses, valid trades and cities, and a row count that makes sense.
-
-**Weekly schedule:** GitHub Actions runs the whole pipeline every Monday. If any step fails, the run stops, the badge turns red, and I get an email. The dashboard keeps last week's data until it's fixed.
-
 **Freshness check:** Before each load, dbt checks when the raw table was last updated. If a weekly load was missed (more than 8 days), it warns me. It runs before the load because right after the load it would always pass.
 
 **Pull request checks:** Every change goes through a pull request. GitHub runs `dbt build` into a separate `CI_PR` schema, so a bug never touches the real tables the dashboard uses. The main branch is locked until the check passes. I tested this by breaking a model on purpose: dbt showed 1 error, skipped the 8 steps that depended on it, and the merge button was blocked.
