@@ -1,6 +1,6 @@
 with base as (
     select *
-    from {{ ref('stg_construction_licenses') }}
+    form {{ ref('stg_construction_licenses') }}
     where county_code = '16'
       and secondary_status = 'A'
 ),
